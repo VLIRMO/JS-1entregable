@@ -1,10 +1,7 @@
 console.log("Viora Sunglasses - Sistema de Gestión de anteojos y Ventas");
-
 const nombreUsuario = prompt("¡Hola! Ingresa tu nombre para comenzar:");
 const claveSecreta = "js123";
-const intentosMaximos = 3;
 let total = 0;
-
 const pesoArg = 1.58;
 
 class anteojo {
@@ -22,18 +19,21 @@ class anteojo {
   }
   enPesosArg = () => {
     this.precio = this.precio * pesoArg;
-    console.log("El precio de ${this.material} en pesos Argentinos es: $${this.precio}");
-  }
+    console.log(`El precio de ${this.material} en pesos Argentinos es: $${this.precio}`);
+  };
 }
-const anteojo1 = new anteojo ("Astro", "Acetato", 25000, 10, "M", "Negro", "Estandar", "Ovalado");
- const anteojo2 = new anteojo ("Styles", "Acetato", 40000, 5, "L", "Tortoise", "estandar", "Rectangular");
-const anteojo3 = new anteojo ("Devon", "Metal", 60000, 8, "42", "Blanco", "Polarizado", "Ovalado");
 
+const anteojo1 = new anteojo("Astro", "Acetato", 25000, 10, "M", "Negro", "Estandar", "Ovalado");
+const anteojo2 = new anteojo("Styles", "Acetato", 40000, 5, "L", "Tortoise", "estandar", "Rectangular");
+const anteojo3 = new anteojo("Devon", "Metal", 60000, 8, "42", "Blanco", "Polarizado", "Ovalado");
 const listaAnteojos = [anteojo1, anteojo2, anteojo3];
 
 function mostrarListaAnteojos(listaAnteojos) {
-  const mostrar= listaAnteojos.map((anteojo) => anteojo.modelo + ", Stock: " + anteojo.stock + "\n").join("");
-  alert(listaAnteojos.length + " Anteojos disponibles: \n" + mostrar)
+  let mostrar = "";
+  listaAnteojos.forEach((anteojo) => {
+    mostrar = mostrar + anteojo.modelo + ", Stock: " + anteojo.stock + "\n";
+  });
+  alert(listaAnteojos.length + " Anteojos disponibles: \n" + mostrar);
 }
 
 const cargarAnteojo = (listaAnteojos) => {
@@ -48,62 +48,105 @@ const cargarAnteojo = (listaAnteojos) => {
   const nuevoAnteojo = new anteojo(modelo, material, precio, stock, talla, color, cristal, forma);
   const ubicacion = Number(prompt("¿Dónde deseas agregarlo? | 1 - Al inicio | 2 - Al final | 3 - En una posición específica"));
 
-  if (ubicacion === 1) {
-    listaAnteojos.unshift(nuevoAnteojo);
-  } else if (ubicacion === 2) {
-    listaAnteojos.push(nuevoAnteojo);
-  } else if (ubicacion === 3) {
-    const posicion = Number(prompt("Ingresa la posición (0 a " + listaAnteojos.length + ") donde deseas agregar el anteojo:"));
-    const opcionReemplazo = parseInt(prompt("¿Deseas reemplazar el anteojo existente en esa posición? (1- Sí / 2 - NO)"));
-
-    if (posicion >= 0 && posicion <= listaAnteojos.length && opcionReemplazo === 1) {
-      listaAnteojos.splice(posicion, 1, nuevoAnteojo);
-    } else if (posicion >= 0 && posicion <= listaAnteojos.length && opcionReemplazo === 2) {
-      listaAnteojos.splice(posicion, 0, nuevoAnteojo);
-    } else {
-      alert("Posición inválida. El anteojo se agregará al final.");
+  switch (ubicacion) {
+    case 1:
+      listaAnteojos.unshift(nuevoAnteojo);
+      break;
+    case 2:
       listaAnteojos.push(nuevoAnteojo);
-    }
+      break;
+    case 3:
+      insertarEnPosicion(listaAnteojos, nuevoAnteojo);
+      break;
   }
 
-  alert("anteojo cargado:\nID: " + nuevoAnteojo.id + "\nModelo: " + nuevoAnteojo.modelo + "\nMaterial: " + nuevoAnteojo.material + "\nPrecio: $" + nuevoAnteojo.precio + "\nStock: " + nuevoAnteojo.stock + "\nTalla: " + nuevoAnteojo.talla + "\nColor: " + nuevoAnteojo.color + "\nCristal: " + nuevoAnteojo.cristal + "\nForma: " + nuevoAnteojo.forma);
+  alert(
+    "anteojo cargado:\nID: " + nuevoAnteojo.id +
+    "\nModelo: " + nuevoAnteojo.modelo +
+    "\nMaterial: " + nuevoAnteojo.material +
+    "\nPrecio: $" + nuevoAnteojo.precio +
+    "\nStock: " + nuevoAnteojo.stock +
+    "\nTalla: " + nuevoAnteojo.talla +
+    "\nColor: " + nuevoAnteojo.color +
+    "\nCristal: " + nuevoAnteojo.cristal +
+    "\nForma: " + nuevoAnteojo.forma
+  );
   alert("Lista de anteojos actualizada ");
+};
+
+function insertarEnPosicion(listaAnteojos, nuevoAnteojo) {
+  const posicion = Number(prompt("Ingresa la posición (0 a " + listaAnteojos.length + ") donde deseas agregar el anteojo:"));
+  const opcionReemplazo = parseInt(prompt("¿Deseas reemplazar el anteojo existente en esa posición? (1- Sí / 2 - NO)"));
+  const posicionValida = posicion >= 0 && posicion <= listaAnteojos.length;
+
+  switch (true) {
+    case posicionValida && opcionReemplazo === 1:
+      listaAnteojos.splice(posicion, 1, nuevoAnteojo);
+      break;
+    case posicionValida && opcionReemplazo === 2:
+      listaAnteojos.splice(posicion, 0, nuevoAnteojo);
+      break;
+    default:
+      alert("Posición inválida. El anteojo se agregará al final.");
+      listaAnteojos.push(nuevoAnteojo);
+      break;
+  }
 }
 
 function eliminaranteojo(anteojos) {
-  const nombresModelos = anteojos.map((item) => item.modelo);
-  const anteojoEliminar = prompt("Escribe el modelo del anteojo a eliminar:\n" + nombresModelos.join("\n"));
-  if (!anteojoEliminar) return;
+  let nombresModelos = "";
+  anteojos.forEach((anteojo) => {
+    nombresModelos = nombresModelos + anteojo.modelo + "\n";
+  });
 
-  const termino = anteojoEliminar.trim().toLowerCase();
-  const indexEliminar = anteojos.findIndex(
-    (item) => item.modelo.toLowerCase() === termino
-  );
+  const anteojoEliminar = prompt("Escribe el modelo del anteojo a eliminar:\n" + nombresModelos);
 
-  if (indexEliminar !== -1) {
-    const eliminado = anteojos.splice(indexEliminar, 1);
-    alert("Anteojo eliminado: " + eliminado[0].modelo);
-    alert("Lista de anteojos actualizada: " + anteojos.map((item) => item.modelo).join(", "));
-  } else {
-    alert("El anteojo ingresado no se encuentra en la lista.");
+  if (anteojoEliminar) {
+    const termino = anteojoEliminar.trim().toLowerCase();
+    const encontrado = anteojos.find(
+      (anteojo) => anteojo.modelo.toLowerCase() === termino
+    );
+
+    switch (Boolean(encontrado)) {
+      case true: {
+        const posicion = anteojos.indexOf(encontrado);
+        const eliminado = anteojos.splice(posicion, 1);
+        alert("Anteojo eliminado: " + eliminado[0].modelo);
+
+        let actualizada = "";
+        anteojos.forEach((anteojo) => {
+          actualizada = actualizada + anteojo.modelo + ", ";
+        });
+        alert("Lista de anteojos actualizada: " + actualizada);
+        break;
+      }
+      case false:
+        alert("El anteojo ingresado no se encuentra en la lista.");
+        break;
+    }
   }
 }
 
 function buscaranteojo(anteojos) {
   const anteojoBuscar = prompt("Escribe el modelo del anteojo a buscar:");
-  if (!anteojoBuscar) return;
+
+  if (!anteojoBuscar) {
+    return;
+  }
 
   const termino = anteojoBuscar.trim().toLowerCase();
-  const posicionBuscar = anteojos.findIndex(
-    (item) => item.modelo.toLowerCase() === termino
+  const encontrado = anteojos.find(
+    (anteojo) => anteojo.modelo.toLowerCase() === termino
   );
 
-  if (posicionBuscar !== -1) {
-    alert("El anteojo '" + anteojoBuscar.trim() + "' se encuentra en la posición: " + posicionBuscar);
+  if (encontrado) {
+    const posicionBuscar = anteojos.indexOf(encontrado);
+    alert("El anteojo " + anteojoBuscar.trim()+ " se encuentra en la posición: " + posicionBuscar);
   } else {
     alert("El anteojo ingresado no se encuentra en la lista.");
   }
 }
+
 
 function gestionarAnteojos(anteojos) {
   const opcionGestion = Number(prompt("¿Qué deseas hacer? | 1 - Agregar anteojo | 2 - Eliminar anteojo | 3 - Buscar anteojo | 4 - Ver lista de anteojos"));
@@ -123,6 +166,7 @@ function gestionarAnteojos(anteojos) {
       break;
     default:
       alert("La opción ingresada no es válida.");
+      break;
   }
 }
 
@@ -142,94 +186,117 @@ function imprimirVenta(rut, cantidad, totalPagar, subtotal, nombreUsuario, carri
   alert("Gracias " + nombreUsuario + ". El total a pagar es: $" + subtotal);
 }
 
-function autenticarUsuario(claveCorrecta, maxIntentos, nombreUsuario) {
-  let intentos = 0;
+function autenticarUsuario(claveSecreta, nombreUsuario) {
   let accesoConcedido = false;
 
-  while (intentos < maxIntentos && !accesoConcedido) {
-    let claveIngresada = prompt("Ingresa la clave para acceder (Intento " + (intentos + 1) + "):");
-    intentos++;
+  while (!accesoConcedido) {
+    const claveIngresada = prompt("Ingresa la clave para acceder:");
 
-    if (claveIngresada === claveCorrecta) {
-      accesoConcedido = true;
-      alert("¡Bienvenide, " + nombreUsuario + "!");
-    } else {
-      let restantes = maxIntentos - intentos;
-      if (restantes > 0) {
-        alert("Clave incorrecta. Te quedan " + restantes + " intentos.");
-      } else {
-        alert("Has excedido el número máximo de intentos.");
-      }
+    switch (claveIngresada === claveSecreta) {
+      case true:
+        accesoConcedido = true;
+        alert("¡Bienvenide, " + nombreUsuario + "!");
+        break;
+      case false:
+        alert("Clave incorrecta. Intenta nuevamente.");
+        break;
     }
   }
+
   return accesoConcedido;
 }
 
+function obtenerListaCodigos(anteojos) {
+  let textoCodigos = "";
+  anteojos.forEach((anteojo) => {
+    textoCodigos = textoCodigos + anteojo.id + " - " + anteojo.modelo + " (" + anteojo.material + ") - $" + anteojo.precio + "\n";
+  });
+  return textoCodigos;
+}
 
-  function calcularDescuento(nombreUsuario) {
+function obtenerPorcentajeDescuento(cantidadModelos, cantidadMateriales) {
+  let porcentaje = 0;
+  switch (true) {
+    case cantidadModelos >= 2:
+      porcentaje = 15;
+      break;
+    case cantidadMateriales >= 2:
+      porcentaje = 10;
+      break;
+  }
+  return porcentaje;
+}
+
+const calcularMontoDescuento = (precioOriginal, porcentajeDcto) => {
+  return (porcentajeDcto / 100) * precioOriginal;
+};
+
+function obtenerPreciosEnPesosArg(anteojos) {
+  return anteojos.map((anteojo) => ({
+    modelo: anteojo.modelo,
+    precioArg: anteojo.precio * pesoArg
+  }));
+}
+
+function calcularDescuento(nombreUsuario) {
   const seleccion = [];
 
   while (confirm("¿Agregar anteojos para simular descuento?")) {
-    const listaCodigos = listaAnteojos.map(
-      (anteojo) => anteojo.id + " - " + anteojo.modelo + " (" + anteojo.material + ") - $" + anteojo.precio
-    );
+    const listaCodigos = obtenerListaCodigos(listaAnteojos);
     const codigoIngresado = parseInt(
-      prompt("Escribe el código del anteojo:\n" + listaCodigos.join("\n"))
+      prompt("Escribe el código del anteojo:\n" + listaCodigos)
     );
     const anteojoEncontrado = listaAnteojos.find(
       (anteojo) => anteojo.id === codigoIngresado
     );
 
-    if (anteojoEncontrado) {
-      seleccion.push(anteojoEncontrado);
-      alert("Agregado: " + anteojoEncontrado.modelo);
-    } else {
-      alert("Código de anteojo inválido.");
+    switch (Boolean(anteojoEncontrado)) {
+      case true:
+        seleccion.push(anteojoEncontrado);
+        alert("Agregado: " + anteojoEncontrado.modelo);
+        break;
+      case false:
+        alert("Código de anteojo inválido.");
+        break;
     }
   }
 
-  if (seleccion.length === 0) {
-    alert("No seleccionaste anteojos para calcular descuento.");
-    return;
-  }
+  switch (seleccion.length === 0) {
+    case true:
+      alert("No seleccionaste anteojos para calcular descuento.");
+      break;
+    case false: {
+      let totalOriginal = 0;
+      let totalDescuento = 0;
 
-  let totalOriginal = 0;
-  let totalDescuento = 0;
+      seleccion.forEach((anteojo) => {
+        totalOriginal = totalOriginal + anteojo.precio;
 
-  for (let i = 0; i < seleccion.length; i++) {
-    const item = seleccion[i];
-    totalOriginal = totalOriginal + item.precio;
+        const mismosModelos = seleccion.filter(
+          (prod) => prod.modelo.toLowerCase() === anteojo.modelo.toLowerCase()
+        );
+        const mismosMateriales = seleccion.filter(
+          (prod) => prod.material.toLowerCase() === anteojo.material.toLowerCase()
+        );
 
-    const mismosModelos = seleccion.filter(
-      (prod) => prod.modelo.toLowerCase() === item.modelo.toLowerCase()
-    );
-    const mismosMateriales = seleccion.filter(
-      (prod) => prod.material.toLowerCase() === item.material.toLowerCase()
-    );
+        const porcentaje = obtenerPorcentajeDescuento(mismosModelos.length, mismosMateriales.length);
 
-    let porcentaje = 0;
-    if (mismosModelos.length >= 2) {
-      porcentaje = 15;
-    } else if (mismosMateriales.length >= 2) {
-      porcentaje = 10;
+        switch (porcentaje > 0) {
+          case true:
+            totalDescuento = totalDescuento + calcularMontoDescuento(anteojo.precio, porcentaje);
+            break;
+        }
+      });
+
+      const precioFinal = totalOriginal - totalDescuento;
+      alert(
+        nombreUsuario + ", subtotal: $" + totalOriginal + " | Descuento: $" + totalDescuento + " | Total con descuento: $" + precioFinal
+      );
+      imprimirDescuento(nombreUsuario, totalOriginal, totalDescuento, precioFinal);
+      break;
     }
-
-    if (porcentaje > 0) {
-      totalDescuento = totalDescuento + calcularMontoDescuento(item.precio, porcentaje);
-    }
   }
-
-  const precioFinal = totalOriginal - totalDescuento;
-  alert(
-    nombreUsuario + ", subtotal: $" + totalOriginal +" | Descuento: $" + totalDescuento + " | Total con descuento: $" + precioFinal
-  );
-  imprimirDescuento(nombreUsuario, totalOriginal, totalDescuento, precioFinal);
 }
-
-
-const calcularMontoDescuento = (precioOriginal, porcentajeDcto) => {
-  return (porcentajeDcto / 100) * precioOriginal;
-};
 
 function registrarVenta(listaAnteojos) {
   const rutCliente = prompt("Ingresa RUT del cliente sin puntos ni guión:");
@@ -238,36 +305,43 @@ function registrarVenta(listaAnteojos) {
   let subtotal = 0;
 
   while (confirm("¿Agregar anteojos?")) {
-  const listaCodigos = listaAnteojos.map((anteojo) => anteojo.id + " - "+ anteojo.modelo + " ($" + anteojo.precio + ")");
-  const codigoIngresado = parseInt(prompt("Escribe el código del anteojo:\n" + listaCodigos.join("\n")));
-  const anteojoEncontrado = listaAnteojos.find((anteojo) => anteojo.id === codigoIngresado);
+    let listaCodigos = "";
+    listaAnteojos.forEach((anteojo) => {
+      listaCodigos = listaCodigos + anteojo.id + " - " + anteojo.modelo + " ($" + anteojo.precio + ")\n";
+    });
 
-  if (anteojoEncontrado && anteojoEncontrado.stock > 0) {
+    const codigoIngresado = parseInt(prompt("Escribe el código del anteojo:\n" + listaCodigos));
+    const anteojoEncontrado = listaAnteojos.find((anteojo) => anteojo.id === codigoIngresado);
 
-    carrito.push(anteojoEncontrado)
-    anteojoEncontrado.stock = anteojoEncontrado.stock -1
-    cantidadanteojos= carrito.length
-
-    subtotal = carrito.reduce((acumulador, item) => acumulador + item.precio, 0);
-
-    alert("Anteojo agregado: " + anteojoEncontrado.modelo + ". Subtotal actual: $" + subtotal);
-  } else if (anteojoEncontrado && anteojoEncontrado.stock === 0) {
-    alert("El codigo seleccionado no tiene stock")
-    
-  }else {
-    alert("Código de anteojo inválido.");
+    switch (true) {
+      case Boolean(anteojoEncontrado && anteojoEncontrado.stock > 0):
+        carrito.push(anteojoEncontrado);
+        anteojoEncontrado.stock = anteojoEncontrado.stock - 1;
+        cantidadanteojos = carrito.length;
+        subtotal = carrito.reduce((acumulador, anteojo) => acumulador + anteojo.precio, 0);
+        alert("Anteojo agregado: " + anteojoEncontrado.modelo + ". Subtotal actual: $" + subtotal);
+        break;
+      case Boolean(anteojoEncontrado && anteojoEncontrado.stock === 0):
+        alert("El codigo seleccionado no tiene stock");
+        break;
+      default:
+        alert("Código de anteojo inválido.");
+        break;
+    }
   }
 
-}
+  imprimirVenta(rutCliente, cantidadanteojos, subtotal, subtotal, nombreUsuario, carrito);
+  const preciosConvertidos = obtenerPreciosEnPesosArg(listaAnteojos);
+  console.log("Referencia de precios en pesos argentinos:");
+  preciosConvertidos.forEach((anteojo) => {
+    console.log(anteojo.modelo + ": $" + anteojo.precioArg);});
+  }
 
-imprimirVenta(rutCliente, cantidadanteojos, subtotal, subtotal, nombreUsuario, carrito);
-}
 
-let acceso = autenticarUsuario(claveSecreta, intentosMaximos, nombreUsuario);
+let acceso = autenticarUsuario(claveSecreta, nombreUsuario);
 
 if (acceso) {
   let opcion = "";
-
   while (opcion !== "4") {
     opcion = prompt("¿Qué te gustaría hacer? | 1 - Calcular descuento | 2 - Ingresar a caja | 3 - Gestionar anteojos | 4 - Salir del sistema");
     switch (opcion) {
@@ -283,9 +357,9 @@ if (acceso) {
       case "4":
         alert("¡Gracias por usar el sistema! Hasta luego.");
         break;
-      default:;
-
+      default:
         alert("Opción inválida. Por favor, ingresa una opción válida.");
+        break;
     }
   }
 } else {
